@@ -24,35 +24,23 @@ export function LeaderboardView({ data }: { data: Leaderboard }) {
   }, [data.rows, hideBots, hideInsiders, sort]);
 
   return (
-    <div className="flex h-dvh bg-canvas p-2 pl-0">
-      {/* Icon rail */}
-      <div className="hidden w-[52px] shrink-0 flex-col items-center gap-1 pt-2 md:flex">
-        <Link href="/" className="mb-3 grid size-8 place-items-center" aria-label="Leaks home">
-          <Mark />
-        </Link>
-        <Link href="/" className="grid size-9 place-items-center rounded-lg text-fg-3 hover:bg-hover/60 hover:text-fg-2" aria-label="Home">
-          <I.home />
-        </Link>
-        <span className="grid size-9 place-items-center rounded-lg bg-hover text-fg" aria-label="Leaderboard">
-          <I.bars />
-        </span>
-        <button type="button" onClick={openPalette} className="grid size-9 place-items-center rounded-lg text-fg-3 hover:bg-hover/60 hover:text-fg-2" aria-label="Search wallet">
-          <I.search />
-        </button>
-      </div>
-
-      <div className="relative ml-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-panel md:ml-0">
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4">
-          <I.bars className="text-accent-hi" />
-          <span className="text-[13px] text-fg-2">Discover</span>
+    <div className="flex h-dvh bg-canvas p-2">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-panel">
+        <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-4">
+          <Link href="/" className="flex items-center gap-2" aria-label="Leaks home">
+            <Mark size={18} />
+            <span className="text-[13.5px] font-[600] text-fg">Leaks</span>
+          </Link>
           <I.right className="text-fg-4" />
-          <span className="text-[13px] text-fg">Leaderboard</span>
-          <div className="ml-auto flex items-center gap-1">
-            <button type="button" onClick={openPalette} className="ghost-icon" aria-label="Search">
-              <I.search />
-            </button>
-          </div>
-        </div>
+          <h1 className="text-[13.5px] font-[550] text-fg">Leaderboard</h1>
+          <button
+            type="button"
+            onClick={openPalette}
+            className="ml-auto flex h-7 items-center gap-2 rounded-full bg-[#e6e6e6] px-3 text-[12.5px] font-[550] text-black hover:bg-white"
+          >
+            Analyze a wallet
+          </button>
+        </header>
         <div className="flex h-12 shrink-0 items-center gap-1.5 px-3">
           {(
             [
@@ -95,7 +83,7 @@ export function LeaderboardView({ data }: { data: Leaderboard }) {
               <div className="grid grid-cols-[36px_minmax(0,1.3fr)_minmax(0,1fr)_80px_90px_110px_92px] gap-3 border-b border-line bg-[#141517] px-4 py-2 text-[11.5px] text-fg-4">
                 <span>#</span>
                 <span>Wallet</span>
-                <span>Tokens traded</span>
+                <span>Made on</span>
                 <span className="text-right">Return</span>
                 <span className="text-right">Invested</span>
                 <span className="text-right">Realized PnL</span>
@@ -117,15 +105,10 @@ export function LeaderboardView({ data }: { data: Leaderboard }) {
                     {r.likelyBot && <span className="rounded-full border border-warn/30 px-2 text-[11px] text-warn">bot-like</span>}
                     {r.insider && <span className="rounded-full border border-bad/30 px-2 text-[11px] text-bad">insider</span>}
                   </span>
-                  <span className="flex items-center gap-2">
-                    <span className="flex -space-x-1">
-                      {r.traded.slice(0, 5).map((t, j) => (
-                        <span key={j} className="rounded-full ring-2 ring-panel">
-                          <TokenIcon p={t} size={16} />
-                        </span>
-                      ))}
-                    </span>
-                    <span className="text-[12px] text-fg-3 tabular-nums">{r.tokens}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <TokenIcon p={r.best} size={16} />
+                    <span className="truncate text-[13px] text-fg">{r.best.symbol}</span>
+                    {r.tokens > 1 && <span className="shrink-0 text-[12px] text-fg-4">+{r.tokens - 1} more</span>}
                   </span>
                   <span className="text-right text-[12.5px] text-fg-2 tabular-nums">{r.invested >= 100 ? `${(1 + r.realizedPnl / r.invested).toFixed(1)}x` : "–"}</span>
                   <span className="text-right text-[12.5px] text-fg-3 tabular-nums">{usd(r.invested)}</span>

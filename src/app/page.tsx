@@ -62,7 +62,7 @@ export default function Home() {
       <section className="mx-auto mt-20 max-w-[1240px] px-4">
         <div className="relative rounded-[22px] border border-line bg-gradient-to-b from-white/[0.04] to-transparent p-2">
           <div className="overflow-hidden rounded-[16px] border border-line">
-            <Image src="/app-preview.png" alt="Leaks report for a Solana wallet" width={2880} height={1800} priority className="block h-auto w-full" />
+            <Image src="/app-preview-v2.png" alt="Leaks report for a Solana wallet" width={2880} height={1800} priority className="block h-auto w-full" />
           </div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 rounded-b-[22px] bg-gradient-to-t from-canvas to-transparent" />
         </div>

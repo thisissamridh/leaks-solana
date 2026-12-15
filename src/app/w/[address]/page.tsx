@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
-import type { Report } from "@/lib/analyze";
 import { RATE_LIMITED, allowRequest } from "@/lib/ratelimit";
 import { type ReportResult, getReport, parsePeriod } from "@/lib/report";
 import { AppView } from "@/components/app/app-view";
@@ -9,8 +8,6 @@ import { PaletteButton } from "@/components/app/palette-button";
 
 // Busy wallets need many API pages; give the render room.
 export const maxDuration = 120;
-
-const MAX_ROWS = 600;
 
 export async function generateMetadata({ params }: PageProps<"/w/[address]">): Promise<Metadata> {
   const { address } = await params;
@@ -43,16 +40,7 @@ export default async function WalletPage({ params, searchParams }: PageProps<"/w
     );
   }
 
-  return <AppView report={trim(result.report)} />;
+  return <AppView report={result.report} />;
 }
 
 /** Keep the client payload small: recent rows plus anything a leak or highlight points at. */
-function trim(report: Report): Report {
-  if (report.positions.length <= MAX_ROWS) return report;
-  const keep = new Set<string>([
-    ...report.leaks.flatMap((l) => l.evidence),
-    ...[report.wrapped.bestTrade, report.wrapped.worstTrade, report.wrapped.biggestFumble].flatMap((p) => (p ? [p.token] : [])),
-  ]);
-  const positions = report.positions.filter((p, i) => i < MAX_ROWS || keep.has(p.token) || (p.realizedPnl !== 0 && p.priceAfter24h != null));
-  return { ...report, positions };
-}

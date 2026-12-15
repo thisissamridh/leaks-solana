@@ -105,44 +105,32 @@ function Shell({
     { id: "fumbles", label: "Fumbles", glyph: <span className="size-[9px] rounded-full bg-warn" /> },
   ];
 
-  return (
-    <div className="flex h-dvh bg-canvas p-2 pl-0">
-      {/* Icon rail */}
-      <div className="hidden w-[52px] shrink-0 flex-col items-center gap-1 pt-2 md:flex">
-        <Link href="/" className="mb-3 grid size-8 place-items-center" aria-label="Leaks home">
-          <Mark />
-        </Link>
-        {nav.map((n) => {
-          const Icon = I[n.icon];
-          return (
-            <button
-              key={n.id}
-              type="button"
-              onClick={() => onView(n.id)}
-              className={`grid size-9 place-items-center rounded-lg transition-colors ${view === n.id ? "bg-hover text-fg" : "text-fg-3 hover:bg-hover/60 hover:text-fg-2"}`}
-              aria-label={n.label}
-            >
-              <Icon />
-            </button>
-          );
-        })}
-        <button type="button" onClick={openPalette} className="mt-1 grid size-9 place-items-center rounded-lg text-fg-3 hover:bg-hover/60 hover:text-fg-2" aria-label="Search wallet">
-          <I.search />
-        </button>
-      </div>
+  const current = nav.find((n) => n.id === view)!;
+  const others = recent.filter((w) => w !== report.wallet).slice(0, 4);
 
+  return (
+    <div className="flex h-dvh bg-canvas p-2">
       {/* Sidebar */}
-      <aside className="hidden w-[240px] shrink-0 flex-col pr-2 lg:flex">
-        <div className="flex h-12 items-center gap-2 pl-3">
-          <span className="text-[14px] font-[590] text-fg">Home</span>
-          <div className="ml-auto flex items-center gap-1">
-            <button type="button" className="ghost-icon" aria-label="More">
-              <I.dots />
-            </button>
-            <button type="button" onClick={openPalette} className="icon-btn" aria-label="New report">
-              <I.plus size={14} />
-            </button>
-          </div>
+      <aside className="hidden w-[232px] shrink-0 flex-col pr-2 lg:flex">
+        <Link href="/" className="flex h-11 items-center gap-2 px-2.5">
+          <Mark size={20} />
+          <span className="text-[14px] font-[600] tracking-[-0.01em] text-fg">Leaks</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={openPalette}
+          className="mt-1 flex h-8 items-center gap-2 rounded-md border border-line bg-panel px-2.5 text-[13px] text-fg-3 transition-colors hover:border-line-strong hover:text-fg-2"
+        >
+          <I.search size={14} />
+          Analyze a wallet
+          <span className="kbd ml-auto">⌘K</span>
+        </button>
+
+        <div className="mt-5 px-2.5 text-[11.5px] font-[500] text-fg-4">Wallet</div>
+        <div className="mt-1 flex h-8 items-center gap-2 px-2.5">
+          <span className="font-mono text-[12.5px] text-fg">{short(report.wallet)}</span>
+          <span className="text-[11.5px] text-fg-4">· {report.periodDays}d</span>
         </div>
 
         <nav className="mt-1 space-y-px">
@@ -153,13 +141,13 @@ function Shell({
               <SideItem key={n.id} active={on} onClick={() => (n.id === "trades" ? onTrades({ kind: "view", view: "all" }) : onView(n.id))}>
                 <Icon className="text-fg-3" />
                 {n.label}
-                {n.count ? <span className="ml-auto text-[11.5px] text-fg-4">{n.count}</span> : null}
+                {n.count ? <span className="ml-auto text-[11.5px] text-fg-4 tabular-nums">{n.count}</span> : null}
               </SideItem>
             );
           })}
         </nav>
 
-        <SideGroup title="Views">
+        <SideGroup title="Trades">
           {views.map((v) => (
             <SideItem
               key={v.id}
@@ -172,91 +160,41 @@ function Shell({
           ))}
         </SideGroup>
 
-        {report.leaks.length > 0 && (
-          <SideGroup title="Leaks">
-            {report.leaks.map((l) => (
-              <SideItem
-                key={l.id}
-                active={view === "trades" && filter.kind === "leak" && filter.leak.id === l.id}
-                onClick={() => onTrades({ kind: "leak", leak: l })}
-              >
-                <I.drop className="text-bad" />
-                <span className="truncate">{l.title.replace(/^You('re)? /, "").replace(/^\w/, (c) => c.toUpperCase())}</span>
-              </SideItem>
-            ))}
-          </SideGroup>
-        )}
-
         <SideGroup title="Discover">
-          <Link href="/leaderboard" className="flex h-8 items-center gap-2.5 rounded-md px-3 text-[13px] text-fg-2 transition-colors hover:bg-hover/60">
+          <Link href="/leaderboard" className="flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] text-fg-2 transition-colors hover:bg-hover/60">
             <I.bars className="text-fg-3" />
             Leaderboard
           </Link>
         </SideGroup>
 
-        <SideGroup title="Recent wallets">
-          {recent.slice(0, 5).map((w) => (
-            <Link
-              key={w}
-              href={`/w/${w}`}
-              className={`flex h-8 items-center gap-2.5 rounded-md px-3 text-[13px] transition-colors ${w === report.wallet ? "bg-hover text-fg" : "text-fg-2 hover:bg-hover/60"}`}
-            >
-              <I.wallet className="text-fg-3" />
-              <span className="font-mono text-[12px]">{short(w)}</span>
-            </Link>
-          ))}
-        </SideGroup>
+        {others.length > 0 && (
+          <SideGroup title="Recent">
+            {others.map((w) => (
+              <Link key={w} href={`/w/${w}`} className="flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] text-fg-2 transition-colors hover:bg-hover/60">
+                <I.wallet className="text-fg-3" />
+                <span className="font-mono text-[12px]">{short(w)}</span>
+              </Link>
+            ))}
+          </SideGroup>
+        )}
 
-        <div className="mt-auto px-3 pb-2 text-[11.5px] text-fg-4">
-          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" className="hover:text-fg-3">
-            Data by CoinGecko
-          </a>
-        </div>
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" className="mt-auto px-2.5 pb-1 text-[11.5px] text-fg-4 hover:text-fg-3">
+          Data by CoinGecko
+        </a>
       </aside>
 
       {/* Main card */}
-      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-panel ml-2 md:ml-0">
-        {/* Header row 1: breadcrumb */}
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4">
-          <I.wallet className="text-accent-hi" />
-          <span className="text-[13px] text-fg-2">Wallets</span>
-          <I.right className="text-fg-4" />
-          <span className="font-mono text-[12.5px] text-fg">{short(report.wallet)}</span>
-          <I.star className="text-[#f2c94c]" size={14} />
-          <button type="button" className="ghost-icon" aria-label="More">
-            <I.dots />
-          </button>
-          <div className="ml-auto flex items-center gap-1">
-            <button
-              type="button"
-              className="ghost-icon"
-              aria-label="Copy link"
-              title={copied ? "Copied" : "Copy link"}
-              onClick={async () => {
-                await navigator.clipboard.writeText(window.location.href);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1200);
-              }}
-            >
-              {copied ? <span className="text-[11px] text-good">✓</span> : <I.link />}
-            </button>
-            <button type="button" onClick={openPalette} className="ghost-icon" aria-label="Search">
-              <I.search />
-            </button>
-          </div>
-        </div>
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-panel">
+        <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-4">
+          <Link href="/" className="lg:hidden" aria-label="Leaks home">
+            <Mark size={18} />
+          </Link>
+          <h1 className="text-[13.5px] font-[550] text-fg">{current.label}</h1>
+          <span className="hidden font-mono text-[12px] text-fg-4 sm:inline lg:hidden">{short(report.wallet)}</span>
 
-        {/* Header row 2: pill tabs + actions */}
-        <div className="flex h-12 shrink-0 items-center gap-1.5 px-3">
-          {nav.map((n) => (
-            <button key={n.id} type="button" data-active={view === n.id} onClick={() => onView(n.id)} className="pill">
-              {n.label}
-            </button>
-          ))}
           <div className="ml-auto flex items-center gap-1.5">
             <div className="relative">
-              <button type="button" className="pill" onClick={() => setPeriodOpen((o) => !o)}>
-                <I.calendar size={14} className="text-fg-3" />
+              <button type="button" className="pill" onClick={() => setPeriodOpen((o) => !o)} aria-expanded={periodOpen}>
                 Last {report.periodDays} days
                 <I.chevron className="text-fg-3" />
               </button>
@@ -276,11 +214,31 @@ function Shell({
                 </div>
               )}
             </div>
-            <button type="button" className="pill" onClick={onWrapped}>
-              <I.gift size={14} className="text-fg-3" />
+            <button
+              type="button"
+              className="pill"
+              onClick={async () => {
+                await navigator.clipboard.writeText(window.location.href);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }}
+            >
+              <I.link size={13} className="text-fg-3" />
+              {copied ? "Link copied" : "Share"}
+            </button>
+            <button type="button" className="flex h-7 items-center rounded-full bg-[#e6e6e6] px-3 text-[12.5px] font-[550] text-black hover:bg-white" onClick={onWrapped}>
               Wrapped
             </button>
           </div>
+        </header>
+
+        {/* Tabs only where the sidebar is hidden */}
+        <div className="flex h-11 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line px-3 lg:hidden">
+          {nav.map((n) => (
+            <button key={n.id} type="button" data-active={view === n.id} onClick={() => onView(n.id)} className="pill shrink-0">
+              {n.label}
+            </button>
+          ))}
         </div>
 
         <div className="scroll min-h-0 flex-1">{children}</div>
@@ -294,7 +252,7 @@ function SideItem({ active, onClick, children }: { active?: boolean; onClick: ()
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-8 w-full items-center gap-2.5 rounded-md px-3 text-left text-[13px] transition-colors ${active ? "bg-hover text-fg" : "text-fg-2 hover:bg-hover/60"}`}
+      className={`flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] transition-colors ${active ? "bg-hover text-fg" : "text-fg-2 hover:bg-hover/60"}`}
     >
       {children}
     </button>
@@ -305,7 +263,7 @@ function SideGroup({ title, children }: { title: string; children: React.ReactNo
   const [open, setOpen] = useState(true);
   return (
     <div className="mt-5">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex h-7 items-center gap-1 px-3 text-[12.5px] text-fg-3 hover:text-fg-2">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="flex h-7 items-center gap-1 px-2.5 text-[11.5px] font-[500] text-fg-4 hover:text-fg-3">
         {title}
         <I.chevron size={10} className={`transition-transform ${open ? "" : "-rotate-90"}`} />
       </button>
@@ -345,10 +303,7 @@ function Overview({
 
   return (
     <div className="mx-auto max-w-[860px] px-6 pt-10 pb-28">
-      <div className="grid size-11 place-items-center rounded-lg bg-accent/15 text-accent-hi">
-        <I.drop size={22} />
-      </div>
-      <h1 className="mt-5 text-[28px] font-[600] tracking-[-0.025em]">Trading review</h1>
+      <h1 className="text-[28px] font-[600] tracking-[-0.025em]">Trading review</h1>
       <p className="mt-1.5 text-[15px] text-fg-2">
         {totalLeak > 0 ? (
           <>
@@ -431,11 +386,7 @@ function Overview({
           <div className="grid gap-3 sm:grid-cols-3">
             {report.edges.map((e) => (
               <div key={e.title} className="rounded-lg border border-line p-4">
-                <div className="flex items-center gap-1.5 text-[12px] text-good">
-                  <StatusGlyph kind="won" />
-                  Working
-                </div>
-                <div className="mt-2.5 text-[13.5px] font-[550] text-fg">{e.title}</div>
+                <div className="text-[13px] text-fg-2">{e.title}</div>
                 <div className="mt-3 text-[20px] font-[600] tracking-[-0.02em] text-good tabular-nums">+{usd(e.pnl)}</div>
                 <div className="text-[12px] text-fg-3">
                   {e.count} trades · {pct(e.winRate)} win rate
@@ -716,7 +667,6 @@ function TradeRow({ p, active, onClick, now }: { p: Position; active: boolean; o
       onClick={onClick}
       className={`group flex h-10 w-full items-center gap-3 border-b border-line/70 px-4 text-left transition-colors ${active ? "bg-hover" : "hover:bg-hover/50"}`}
     >
-      <span className="w-[52px] shrink-0 font-mono text-[11.5px] text-fg-4">{p.token.slice(0, 4).toUpperCase()}</span>
       <StatusGlyph kind={kind} />
       <TokenIcon p={p} size={16} />
       <span className="truncate text-[13px] font-[500] text-fg">{p.symbol}</span>
@@ -957,13 +907,6 @@ function TradePanel({ p, onClose }: { p: Position; onClose: () => void }) {
         <span className="pill border-transparent bg-transparent text-fg-3">
           <I.wallet size={14} /> {short(p.token)}
         </span>
-        <span className="pill border-transparent bg-transparent text-fg-3">
-          <I.bolt size={14} /> {p.status === "open" ? "Open" : "Closed"}
-          <I.chevron className="text-fg-4" />
-        </span>
-        <span className="pill border-transparent bg-transparent text-fg-3">
-          <I.clock size={14} /> {p.holdMinutes != null ? duration(p.holdMinutes) : "–"}
-        </span>
         <button type="button" onClick={() => navigator.clipboard.writeText(p.token)} className="icon-btn ml-auto" aria-label="Copy token address">
           <I.copy size={13} />
         </button>
@@ -1056,7 +999,7 @@ function WrappedModal({ report, onClose }: { report: Report; onClose: () => void
           >
             Post on X
           </a>
-          <button type="button" onClick={onClose} className="pill h-9 px-4">
+          <button type="button" onClick={onClose} className="flex h-9 items-center rounded-full border border-line-strong px-4 text-[13px] text-fg-2 hover:bg-hover hover:text-fg">
             Close
           </button>
         </div>

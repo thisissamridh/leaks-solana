@@ -1,11 +1,12 @@
 import "server-only";
+import { connection } from "next/server";
 
 /**
  * Per-IP limits that protect the CoinGecko credit budget.
  * heavy: wallet reports, a fresh one costs ~110 API calls. light: candles, backtests, leaderboard.
  * Fixed one-minute windows held in memory; the app runs as a single server process.
  */
-const LIMITS = { heavy: 12, light: 60 } as const; // a report page view counts about twice
+const LIMITS = { heavy: 6, light: 60 } as const;
 const WINDOW_MS = 60_000;
 const windows = new Map<string, { start: number; count: number }>();
 
@@ -15,6 +16,8 @@ function clientIp(headers: Headers): string {
 }
 
 export async function allowRequest(kind: keyof typeof LIMITS, headers: Headers): Promise<boolean> {
+  // Limits apply to real requests only, never to a prerender pass.
+  await connection();
   const now = Date.now();
   if (windows.size > 10_000) for (const [k, w] of windows) if (now - w.start >= WINDOW_MS) windows.delete(k);
 
