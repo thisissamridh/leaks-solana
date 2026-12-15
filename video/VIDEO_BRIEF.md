@@ -12,7 +12,7 @@ Hand this file and the `shots/` folder to whoever makes the video. Every screens
 
 **Built for:** the Superteam × CoinGecko "Long Tail" hackathon, Analytics, Data & Media track.
 
-**Live:** http://leaks-web-vbwfvy-605d5f-95-217-108-242.sslip.io
+**Live:** https://leaks-web-vbwfvy-605d5f-95-217-108-242.sslip.io
 
 ## Video specs
 

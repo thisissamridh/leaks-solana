@@ -11,7 +11,7 @@ const description = "Paste a Solana wallet. Leaks reads every trade onchain and 
 
 export const metadata: Metadata = {
   // Share images need absolute URLs. Update this when the site moves to its own domain.
-  metadataBase: new URL("http://leaks-web-vbwfvy-605d5f-95-217-108-242.sslip.io"),
+  metadataBase: new URL("https://leaks-web-vbwfvy-605d5f-95-217-108-242.sslip.io"),
   title,
   description,
   openGraph: { title, description, siteName: "Leaks", type: "website" },

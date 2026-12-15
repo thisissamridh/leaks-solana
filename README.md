@@ -2,7 +2,7 @@
 
 **A poker tracker for Solana traders.** Paste any wallet and Leaks shows the habits costing you money, in dollars.
 
-Live: http://leaks-web-vbwfvy-605d5f-95-217-108-242.sslip.io
+Live: https://leaks-web-vbwfvy-605d5f-95-217-108-242.sslip.io
 
 ![Leaks overview](video/shots/03-overview.png)
 
