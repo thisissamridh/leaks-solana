@@ -23,6 +23,16 @@ export default function Home() {
           </nav>
           <span className="mx-6 hidden h-5 w-px bg-line-strong md:block" />
           <PaletteButton className="hidden text-[14px] text-fg-3 hover:text-fg sm:block">Search</PaletteButton>
+          <a
+            href="https://github.com/thisissamridh/leaks-solana"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Leaks on GitHub"
+            className="ml-5 flex items-center gap-1.5 text-[14px] text-fg-3 transition-colors hover:text-fg"
+          >
+            <I.github size={17} />
+            <span className="hidden lg:inline">GitHub</span>
+          </a>
           <PaletteButton className="ml-5 h-9 rounded-full bg-[#e6e6e6] px-4 text-[14px] font-[550] text-black transition-colors hover:bg-white">
             Analyze wallet
           </PaletteButton>
