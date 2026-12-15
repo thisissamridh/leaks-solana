@@ -379,7 +379,8 @@ function summarize({
     holdingLosersLeak(winners, losers),
     bagsLeak(open),
   ]
-    .filter((l): l is Leak => l !== null)
+    // A habit that cost nothing isn't a leak, whatever its win rate says.
+    .filter((l): l is Leak => l !== null && l.costUsd >= 1)
     .sort((a, b) => b.costUsd - a.costUsd);
 
   const tokenAge = bucketize(closed, (p) => {
